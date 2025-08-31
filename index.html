@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nested Checkbox Component</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .checkbox-container {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .category {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        
+        .items {
+            margin: 10px 0;
+            padding-left: 40px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        
+        .checkbox-item:hover {
+            background-color: #eef2f7;
+        }
+        
+        input[type="checkbox"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        label {
+            cursor: pointer;
+            font-size: 16px;
+            user-select: none;
+        }
+        
+        .select-all {
+            font-weight: 600;
+            color: #2c3e50;
+            padding: 10px 15px;
+            background: #e8f4fc;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .category-header {
+            font-weight: 600;
+            color: #3498db;
+            padding: 8px 15px;
+            background: #e8f4fc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .status {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-family: monospace;
+        }
+        
+        .indeterminate-checkbox {
+            opacity: 0.7;
+            position: relative;
+        }
+        
+        .indeterminate-checkbox:before {
+            content: "";
+            display: block;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 10px;
+            height: 2px;
+            background: #3498db;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Nested Checkbox Component</h1>
+        
+        <div class="checkbox-container">
+            <div class="select-all checkbox-item">
+                <input type="checkbox" id="select-all">
+                <label for="select-all">Select All</label>
+            </div>
+            
+            <div class="category">
+                <div class="category-header checkbox-item">
+                    <input type="checkbox" id="fruits">
+                    <label for="fruits">Fruits</label>
+                </div>
+                <div class="items">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="apple" class="fruit-item">
+                        <label for="apple">Apple</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="banana" class="fruit-item">
+                        <label for="banana">Banana</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="orange" class="fruit-item">
+                        <label for="orange">Orange</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="category">
+                <div class="category-header checkbox-item">
+                    <input type="checkbox" id="vegetables">
+                    <label for="vegetables">Vegetables</label>
+                </div>
+                <div class="items">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="carrot" class="vegetable-item">
+                        <label for="carrot">Carrot</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="broccoli" class="vegetable-item">
+                        <label for="broccoli">Broccoli</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="spinach" class="vegetable-item">
+                        <label for="spinach">Spinach</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status">
+            <h3>Current Selection:</h3>
+            <pre id="selection-output">No items selected</pre>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all checkbox elements
+            const selectAll = document.getElementById('select-all');
+            const fruitsCategory = document.getElementById('fruits');
+            const vegetablesCategory = document.getElementById('vegetables');
+            const fruitItems = document.querySelectorAll('.fruit-item');
+            const vegetableItems = document.querySelectorAll('.vegetable-item');
+            const selectionOutput = document.getElementById('selection-output');
+            
+            // Add event listeners to all checkboxes
+            selectAll.addEventListener('change', handleSelectAllChange);
+            fruitsCategory.addEventListener('change', handleCategoryChange);
+            vegetablesCategory.addEventListener('change', handleCategoryChange);
+            
+            fruitItems.forEach(item => {
+                item.addEventListener('change', handleItemChange);
+            });
+            
+            vegetableItems.forEach(item => {
+                item.addEventListener('change', handleItemChange);
+            });
+            
+            // Function to handle "Select All" checkbox change
+            function handleSelectAllChange() {
+                const isChecked = selectAll.checked;
+                
+                // Update all categories and items
+                fruitsCategory.checked = isChecked;
+                vegetablesCategory.checked = isChecked;
+                
+                fruitItems.forEach(item => {
+                    item.checked = isChecked;
+                });
+                
+                vegetableItems.forEach(item => {
+                    item.checked = isChecked;
+                });
+                
+                // Remove indeterminate state from categories
+                fruitsCategory.indeterminate = false;
+                vegetablesCategory.indeterminate = false;
+                
+                updateSelectionOutput();
+            }
+            
+            // Function to handle category checkbox change
+            function handleCategoryChange(e) {
+                const category = e.target;
+                const isChecked = category.checked;
+                
+                if (category.id === 'fruits') {
+                    fruitItems.forEach(item => {
+                        item.checked = isChecked;
+                    });
+                    // Remove indeterminate state when manually checked/unchecked
+                    fruitsCategory.indeterminate = false;
+                } else if (category.id === 'vegetables') {
+                    vegetableItems.forEach(item => {
+                        item.checked = isChecked;
+                    });
+                    // Remove indeterminate state when manually checked/unchecked
+                    vegetablesCategory.indeterminate = false;
+                }
+                
+                updateSelectAllState();
+                updateSelectionOutput();
+            }
+            
+            // Function to handle individual item checkbox change
+            function handleItemChange() {
+                updateCategoryState('fruits', fruitItems);
+                updateCategoryState('vegetables', vegetableItems);
+                updateSelectAllState();
+                updateSelectionOutput();
+            }
+            
+            // Function to update category state based on its items
+            function updateCategoryState(categoryId, items) {
+                const category = document.getElementById(categoryId);
+                const checkedItems = Array.from(items).filter(item => item.checked);
+                
+                if (checkedItems.length === 0) {
+                    // No items selected
+                    category.checked = false;
+                    category.indeterminate = false;
+                } else if (checkedItems.length === items.length) {
+                    // All items selected
+                    category.checked = true;
+                    category.indeterminate = false;
+                } else {
+                    // Some items selected
+                    category.checked = false;
+                    category.indeterminate = true;
+                }
+            }
+            
+            // Function to update "Select All" state based on categories
+            function updateSelectAllState() {
+                const allCategories = [fruitsCategory, vegetablesCategory];
+                const allItems = [...fruitItems, ...vegetableItems];
+                
+                const allCategoriesChecked = allCategories.every(category => category.checked);
+                const allItemsChecked = allItems.every(item => item.checked);
+                
+                if (allCategoriesChecked && allItemsChecked) {
+                    selectAll.checked = true;
+                    selectAll.indeterminate = false;
+                } else if (allItems.every(item => !item.checked)) {
+                    selectAll.checked = false;
+                    selectAll.indeterminate = false;
+                } else {
+                    selectAll.checked = false;
+                    selectAll.indeterminate = true;
+                }
+            }
+            
+            // Function to update the selection output
+            function updateSelectionOutput() {
+                const selectedItems = [];
+                
+                fruitItems.forEach(item => {
+                    if (item.checked) selectedItems.push(item.id);
+                });
+                
+                vegetableItems.forEach(item => {
+                    if (item.checked) selectedItems.push(item.id);
+                });
+                
+                if (selectedItems.length === 0) {
+                    selectionOutput.textContent = 'No items selected';
+                } else {
+                    selectionOutput.textContent = selectedItems.join(', ');
+                }
+            }
+            
+            // Initialize the UI state
+            updateSelectionOutput();
+        });
+    </script>
+</body>
+</html>
